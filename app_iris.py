@@ -4,11 +4,6 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 import seaborn as sns
-from sklearn.datasets import load_iris
-from sklearn.model_selection import train_test_split
-from sklearn.preprocessing import StandardScaler
-from sklearn.ensemble import RandomForestClassifier
-from sklearn.metrics import confusion_matrix
 
 from config import (
     FEATURE_NAMES, TARGET_NAMES, MODEL_PATH, SCALER_PATH,
@@ -35,37 +30,22 @@ def load_model_and_scaler():
         scaler = joblib.load(SCALER_PATH)
         return model, scaler
     except FileNotFoundError:
-        return train_and_save_model()
-
-
-def train_and_save_model():
-    iris = load_iris()
-    X = iris.data
-    y = iris.target
-    
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=TEST_SIZE, random_state=RANDOM_STATE, stratify=y
-    )
-    
-    scaler = StandardScaler()
-    X_train_scaled = scaler.fit_transform(X_train)
-    X_test_scaled = scaler.transform(X_test)
-    
-    model = RandomForestClassifier(
-        n_estimators=N_ESTIMATORS,
-        random_state=RANDOM_STATE,
-        n_jobs=-1
-    )
-    model.fit(X_train_scaled, y_train)
-    
-    joblib.dump(model, MODEL_PATH)
-    joblib.dump(scaler, SCALER_PATH)
-    
-    return model, scaler
+        st.error(
+            f"模型文件或标准化器文件未找到！\n"
+            f"请确保已运行 train_iris.py 训练模型，\n"
+            f"并在当前目录下生成以下文件：\n"
+            f"- {MODEL_PATH}\n"
+            f"- {SCALER_PATH}"
+        )
+        st.stop()
 
 
 @st.cache_data
 def get_confusion_matrix(_model, _scaler):
+    from sklearn.datasets import load_iris
+    from sklearn.model_selection import train_test_split
+    from sklearn.metrics import confusion_matrix
+    
     iris = load_iris()
     X = iris.data
     y = iris.target
